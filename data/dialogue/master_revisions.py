@@ -370,6 +370,16 @@ REVISIONS = {
     ('fcranger.msg', '302'): 'Bye now.',
     ('fcranger.msg', '324'): "No. But I'm not the one who dragged you here.",
     ('fcranger.msg', '424'): 'Thanks for the answer.',
+    # 473-475: Flagstaff Ruins, Ranger Kuyuk, the "your motives are driven by
+    # your past" persuasion. Sonora's own English inverts the outcome of the
+    # branch that WINS. The russian has Kuyuk relenting at 474 and the player
+    # saying goodbye at 475; the english prints the player giving up and Kuyuk
+    # refusing, so a successful argument reads as a failed one. Restored from
+    # the russian in master.dat. 473 is brought back in line too, because
+    # 474's "was I really that obsessed?" has nothing to answer otherwise.
+    ('fcranger.msg', '473'): "That's exactly my point. You're not being honest with yourself. You kill out of revenge, nothing more.",
+    ('fcranger.msg', '474'): "I... well... Was I really that obsessed? The general said something similar. Alright. I'll head back to base and talk to him.",
+    ('fcranger.msg', '475'): 'Farewell, Ranger.',
     ('fcslvbld.msg', '1208'): "Hey, you don't look like one of the overseers. Caravan hand, are you?",
     ('fctom.msg', '1202'): "Ah, so you're another one chasing a uranium vein? Forget it. This town stopped being the place on those posters a long time ago. You want to earn here, you'll work yourself into the ground.",
     ('fsminelc.msg', '113'): 'The victim is too far from the bare wire.',

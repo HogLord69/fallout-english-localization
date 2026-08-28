@@ -110,13 +110,33 @@ one exists, so edits never stack.
 
 ## Verified state
 
-`install.py --all --dry-run` against the three reference installs:
+Two checks, and both must pass before anything ships.
+
+`verify.py` counts Russian left in the text the engine will read:
 
 ```
-Nevada         dialogue 266 strings / 25 files   premade 3 bios, 3 names   appearance 51 / 10 archives   outfit 317 sprites
-Resurrection   dialogue 100 strings / 17 files   premade 3 bios            appearance 51 / 10 archives
-Sonora         dialogue 566 strings / 160 files  premade 4 bios, 4 names
+Nevada         888 files   53,592 strings       0 Russian
+Resurrection   538 files   56,329 strings       9 Russian
+Sonora         888 files   57,570 strings       0 Russian
 ```
+
+`tools/audit_gaps.py` catches the classes `verify.py` cannot see — text that
+resolves only under `text\russian\` -- which renders in game as
+**`Error`**, not as Russian -- English files shorter than the Russian they
+shadow, and `sfall\translations.ini`, which is not a `.msg` at all and so no earlier
+step ever looked at it:
+
+```
+                 "Error"   short   russian files   translations.ini
+Nevada                 0       0               0   english
+Resurrection           0       0             773   english
+Sonora                 0       0               0   english
+```
+
+Resurrection's 773 all come from `F2_scipts_dialog.dat`, a mod that drops stock
+*Fallout 2* dialogue (Arroyo, Klamath) into the archive in Russian. None is
+loose, none is reachable — Resurrection does not use that content. Every file
+the game can actually load is English.
 
 **884 of the 885 revisions apply.** The one exception is `cmbatai2.msg` string
 `32021` (`"Aaaargh!"`), which does not exist in any of the three installs —
@@ -127,6 +147,45 @@ Per-game totals are the count of revisions that actually match a string in that
 game's copy. Eight files (`misc`, `pipboy`, `quests`, `p_party_orders`,
 `containr`, `cmbatai2`, `ecbandit`, `ecdogmet`) exist in more than one game, so
 the per-game figures sum to more than 885.
+
+## Two gap classes the string counts miss
+
+Counting Russian strings only finds text that is *present but untranslated*. It
+cannot see text that never resolves at all, and it never looks outside `.msg`.
+Both bit the shipped Sonora build, and `tools/audit_gaps.py` now checks for
+them across every game.
+
+**Text that exists only in Russian renders as `Error`, not as Russian.** An
+sfall mod ships its own text: Sonora's `fs_bookseller.dat` carried only
+`text\russian\dialog\BookAsh.msg`, so with `language=english` the engine found
+nothing and every line of that vendor's dialogue printed `Error`. Tell the two
+apart by the symptom -- Russian on screen means the string resolved and was
+never translated; `Error` means it did not resolve at all.
+
+**A loose English file replaces the whole archive file, it does not merge.** A
+5-line `intrface.msg` completely hides the 6-line Russian one a mod produced,
+and the sixth id becomes `Error`.
+
+**`sfall\translations.ini` is not a `.msg`,** so nothing in the pipeline read
+it. It holds the karma messages, the quick-save prompt, poison damage, the
+party HUD labels, and all fourteen unarmed attack names. 56 keys. Sonora's and
+Olympus's were entirely Russian in their first releases; both are English now.
+
+Mods can be **folders** as well as `.dat` archives -- Sonora ships
+`InventoryFilter.dat` as a directory -- so an audit that reads only real
+archives misses them.
+
+## A fixed mistranslation: Ranger Kuyuk, Flagstaff Ruins
+
+Sonora's own English inverts the outcome of the persuasion that *succeeds*. On
+the "your motives are driven by your past" branch, the Russian has Kuyuk
+relenting and agreeing to return to base, and the player saying goodbye. The
+English printed the player giving up and Kuyuk refusing, so winning the
+argument read as losing it.
+
+`fcranger.msg` 473-475 are restored from the Russian in `master.dat`. This is a
+defect in the game's shipped English, not something this project introduced --
+the rest of that file is byte-identical to what Sonora ships.
 
 ## The outfit port, and permission
 
@@ -155,6 +214,7 @@ gap. Only hand pixel-art would.
 
 ```
 install.py               apply the patch to an install
+tools/audit_gaps.py      the two gap classes string counts cannot see
 revert.py                restore from .orig backups
 bundle.py                build a self-contained ready-to-play folder
 release.py               split a bundle into per-game distributable archives
