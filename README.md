@@ -148,6 +148,20 @@ game's copy. Eight files (`misc`, `pipboy`, `quests`, `p_party_orders`,
 `containr`, `cmbatai2`, `ecbandit`, `ecdogmet`) exist in more than one game, so
 the per-game figures sum to more than 885.
 
+## Savegames are never redistributed
+
+Two published archives went out carrying real playthroughs — **10,774 save
+files in Nevada, 1,582 in Resurrection**, about 470 MB between them. The
+builder copied the install wholesale and nothing excluded `data/savegame`.
+
+`bundle.py` now excludes it and recreates the empty folder in staging, so the
+game can still save and nothing personal ships. If you build from your own
+install, this is the check worth repeating before you upload anything:
+
+```bash
+7z l <archive>.zip | grep -ci savegame
+```
+
 ## Two gap classes the string counts miss
 
 Counting Russian strings only finds text that is *present but untranslated*. It

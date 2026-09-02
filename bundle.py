@@ -50,7 +50,12 @@ BUNDLE = {
 # Working files, crash dumps and installer leftovers that a player never needs.
 SKIP_FILES = ["*.orig", "*.dmp", "master.dat.backup", "sfall-log*.txt",
               ".falloutloc-manifest.json"]
+# Personal savegames are NOT redistributed. Two published archives went
+# out carrying real playthroughs -- 10,774 files in Nevada, 1,582 in
+# Resurrection. The empty folder is recreated in staging so the game can
+# still save.
 SKIP_DIRS = ["_localization-project", "_english_port", "uninstall"]
+SAVEGAME_REL = os.path.join("data", "savegame")
 
 LAUNCHER = """@echo off
 rem {title} -- launcher. The game must run from its own folder.
@@ -119,12 +124,13 @@ def copy_install(src, dst, log=print):
                "/NFL", "/NDL", "/NJH", "/NJS", "/NP"]
         cmd += ["/XF"] + SKIP_FILES
         cmd += ["/XD"] + [os.path.join(src, d) for d in SKIP_DIRS]
+        cmd += ["/XD", os.path.join(src, SAVEGAME_REL)]
         result = subprocess.run(cmd, capture_output=True, text=True)
         # robocopy: 0-7 are success, 8+ are real failures
         if result.returncode >= 8:
             raise RuntimeError(f"robocopy failed ({result.returncode})\n{result.stdout}")
         return
-    ignore = shutil.ignore_patterns(*(SKIP_FILES + SKIP_DIRS))
+    ignore = shutil.ignore_patterns(*(SKIP_FILES + SKIP_DIRS + ["savegame"]))
     shutil.copytree(src, dst, dirs_exist_ok=True, ignore=ignore)
 
 
@@ -161,6 +167,7 @@ def main():
             copy_install(src, dst)
             size = sum(os.path.getsize(os.path.join(r, f))
                        for r, _, fs in os.walk(dst) for f in fs)
+            os.makedirs(os.path.join(dst, SAVEGAME_REL), exist_ok=True)
             print(f"  copied {size / 2**30:.1f} GB in {time.time() - t0:.0f}s")
         else:
             print(f"\n{title}\n  reusing {dst}")
